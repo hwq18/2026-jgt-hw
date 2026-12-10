@@ -1,0 +1,9 @@
+﻿文件,几何类型,CRS,要素数
+project_area.geojson,Polygon,EPSG:4548,1
+mangrove.geojson,MultiPolygon,EPSG:4548,1
+catchments.gpkg,Polygon,EPSG:4548,6
+rivers.gpkg,LineString,EPSG:4548,4
+outfalls.shp,Point,EPSG:4548,12
+redline.geojson,Polygon,EPSG:4548,3
+footprint.geojson,Polygon,EPSG:4548,1
+sensitive.csv,Point,EPSG:4326（推断：经纬度，文件未声明）,8
