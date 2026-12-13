@@ -1,0 +1,6 @@
+﻿文件,shape,像元,crs,nodata,波段
+dem_20m.tif,90x90,20 m,EPSG:4548,-9999.0,1
+dem_60m.tif,30x30,60 m,EPSG:4548,-9999.0,1
+landcover_20m.tif,90x90,20 m,EPSG:4548,0.0,1
+landcover_60m.tif,30x30,60 m,EPSG:4548,0.0,1
+s2_20m.tif,90x90,20 m,EPSG:4548,0.0,4
