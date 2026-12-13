@@ -1,0 +1,9 @@
+﻿文件,说明,几何类型,CRS,要素数
+project_area.geojson,项目区边界,Polygon,EPSG:4548,1
+mangrove.geojson,红树林,MultiPolygon,EPSG:4548,1
+catchments.gpkg,汇水单元,Polygon,EPSG:4548,6
+rivers.gpkg,河段,LineString,EPSG:4548,4
+outfalls.shp,排口,Point,EPSG:4548,12
+redline.geojson,生态保护红线,Polygon,EPSG:4548,3
+footprint.geojson,拟建工程占地,Polygon,EPSG:4548,1
+sensitive.csv,敏感受体,Point(从 lon/lat 构造),EPSG:4326（推断）,8
