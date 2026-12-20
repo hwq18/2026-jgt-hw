@@ -1,0 +1,11 @@
+{
+ "low_cids": [
+  "W1",
+  "W3"
+ ],
+ "total_area_ha": 109.56,
+ "outfalls": {
+  "W1": "OF04",
+  "W3": "OF07"
+ }
+}
