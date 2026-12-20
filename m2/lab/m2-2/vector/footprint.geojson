@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "footprint",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::4548" } },
+"features": [
+{ "type": "Feature", "properties": { "fid": "P01", "name": "下潭尾生态修复二期围堰工程", "kind": "湿地修复", "year": 2027 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 622500.0, 2719280.0 ], [ 622500.0, 2719680.0 ], [ 621880.0, 2719680.0 ], [ 621880.0, 2719280.0 ], [ 622500.0, 2719280.0 ] ] ] } }
+]
+}

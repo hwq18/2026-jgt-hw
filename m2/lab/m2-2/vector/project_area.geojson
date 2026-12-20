@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "project_area",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::4548" } },
+"features": [
+{ "type": "Feature", "properties": { "pid": "JGT-2026-01", "name": "下潭尾湿地生态本底核查项目区", "area_ha": 324.0 }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 622700.0, 2718700.0 ], [ 622700.0, 2720500.0 ], [ 620900.0, 2720500.0 ], [ 620900.0, 2718700.0 ], [ 622700.0, 2718700.0 ] ] ] } }
+]
+}
