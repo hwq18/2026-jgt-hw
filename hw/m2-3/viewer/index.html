@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>瓦片查看器 · M2-3</title>
+<style>
+  :root{--cream:#F7F3EC;--ink:#2A2E2A;--body:#5F5A50;--muted:#8C8577;
+        --sect:#5B7160;--acc:#B4552D;--line:#D9D2C4;--card:#EFE9DC;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;
+            background:var(--cream);color:var(--ink);overflow:hidden}
+  #map{position:absolute;inset:0;cursor:grab;user-select:none;overflow:hidden}
+  #map.drag{cursor:grabbing}
+  .tile{position:absolute;width:256px;height:256px;display:block;
+        image-rendering:auto;pointer-events:none}
+  .empty{position:absolute;width:256px;height:256px;background:#EEF0EA;
+         outline:1px solid #E3DED2;outline-offset:-1px;pointer-events:none}
+  .hud{position:fixed;left:20px;top:18px;background:rgba(247,243,236,.94);
+       border-left:3px solid var(--acc);padding:12px 18px;border-radius:2px;
+       box-shadow:0 1px 6px rgba(0,0,0,.07);font-size:14px;line-height:1.7;
+       color:var(--body);pointer-events:none}
+  .hud b{color:var(--ink);font-family:Georgia,serif;font-size:17px}
+  .hud .z{color:var(--acc);font-size:26px;font-family:Georgia,serif;font-weight:700}
+  .tip{position:fixed;right:20px;bottom:18px;font-size:13px;color:var(--muted);
+       line-height:1.8;text-align:right;pointer-events:none}
+  .bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+       display:flex;gap:6px;background:rgba(247,243,236,.94);padding:6px;
+       border-radius:3px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+  .bar button{border:1px solid var(--line);background:#FBF7EF;color:var(--body);
+       font:inherit;font-size:13px;padding:5px 13px;border-radius:2px;cursor:pointer}
+  .bar button.on{background:var(--sect);color:#F7F3EC;border-color:var(--sect)}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="hud">
+  层级 <span class="z" id="z0">–</span>　
+  中心瓦片 <b id="xy">–</b><br>
+  地面分辨率 <span id="res">–</span>　一张瓦片盖 <span id="span">–</span>
+</div>
+
+<div class="bar" id="bar"></div>
+
+<div class="tip">
+  拖动平移　·　滚轮缩放<br>
+  浅绿格 = 这个范围没切瓦片
+</div>
+
+<script>
+const ZMIN = 13, ZMAX = 18, SIZE = 256;
+const R = 20037508.342789244;
+const LAT = 24.6;                      // 项目区纬度，用来折算「真实地面米」
+const map = document.getElementById('map');
+
+let z = 15;
+let cx = 27143.0;                      // 中心瓦片坐标（浮点）：27142/27143、14074/14075 的交点
+let cy = 14075.0;
+let dragging = false, lastX = 0, lastY = 0;
+
+function groundRes(zz){ return 156543.03392804097 * Math.cos(LAT*Math.PI/180) / 2**zz; }
+
+function render(){
+  const W = map.clientWidth, H = map.clientHeight;
+  const left = cx*SIZE - W/2;
+  const top  = cy*SIZE - H/2;
+  const x0 = Math.floor(left/SIZE), x1 = Math.floor((left+W-1)/SIZE);
+  const y0 = Math.floor(top/SIZE),  y1 = Math.floor((top+H-1)/SIZE);
+  const n = 2**z;
+
+  let html = '';
+  for (let x = x0; x <= x1; x++){
+    for (let y = y0; y <= y1; y++){
+      if (x < 0 || y < 0 || x >= n || y >= n) continue;
+      const px = x*SIZE - left, py = y*SIZE - top;
+      html += `<img class="tile" src="../tiles/${z}/${x}/${y}.png"`
+            + ` style="left:${px}px;top:${py}px"`
+            + ` onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
+            + `<div class="empty" style="left:${px}px;top:${py}px;display:none"></div>`;
+    }
+  }
+  map.innerHTML = html;
+
+  const gx = Math.floor(cx), gy = Math.floor(cy);
+  document.getElementById('z0').textContent = z;
+  document.getElementById('xy').textContent = gx + ' / ' + gy;
+  const r = groundRes(z);
+  document.getElementById('res').textContent = r.toFixed(2) + ' m/px';
+  document.getElementById('span').textContent = (r*SIZE).toFixed(0) + ' m';
+
+  [...document.querySelectorAll('#bar button')].forEach(b=>{
+    b.classList.toggle('on', +b.dataset.z === z);
+  });
+}
+
+function setZ(nz, ax, ay){
+  nz = Math.max(ZMIN, Math.min(ZMAX, nz));
+  if (nz === z) return;
+  const W = map.clientWidth, H = map.clientHeight;
+  const mx = ax === undefined ? W/2 : ax;
+  const my = ay === undefined ? H/2 : ay;
+  // 鼠标下那一点的瓦片坐标，缩放后保持不动
+  const tx = (cx*SIZE - W/2 + mx) / SIZE;
+  const ty = (cy*SIZE - H/2 + my) / SIZE;
+  const k = 2**(nz - z);
+  cx = (tx*k) - (mx - W/2)/SIZE;
+  cy = (ty*k) - (my - H/2)/SIZE;
+  z = nz;
+  render();
+}
+
+map.addEventListener('mousedown', e=>{ dragging = true; lastX = e.clientX; lastY = e.clientY;
+                                       map.classList.add('drag'); });
+window.addEventListener('mouseup', ()=>{ dragging = false; map.classList.remove('drag'); });
+window.addEventListener('mousemove', e=>{
+  if (!dragging) return;
+  cx -= (e.clientX - lastX)/SIZE;
+  cy -= (e.clientY - lastY)/SIZE;
+  lastX = e.clientX; lastY = e.clientY;
+  render();
+});
+map.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const r = map.getBoundingClientRect();
+  setZ(z + (e.deltaY < 0 ? 1 : -1), e.clientX - r.left, e.clientY - r.top);
+}, {passive:false});
+
+// 触摸：双指缩放留给浏览器，单指拖动
+map.addEventListener('touchstart', e=>{
+  if (e.touches.length === 1){ dragging = true; lastX = e.touches[0].clientX;
+                               lastY = e.touches[0].clientY; }
+}, {passive:true});
+map.addEventListener('touchmove', e=>{
+  if (!dragging || e.touches.length !== 1) return;
+  cx -= (e.touches[0].clientX - lastX)/SIZE;
+  cy -= (e.touches[0].clientY - lastY)/SIZE;
+  lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+  render();
+}, {passive:true});
+map.addEventListener('touchend', ()=>{ dragging = false; });
+
+// 层级按钮
+const bar = document.getElementById('bar');
+for (let i = ZMIN; i <= ZMAX; i++){
+  const b = document.createElement('button');
+  b.textContent = 'z=' + i; b.dataset.z = i;
+  b.onclick = ()=> setZ(i);
+  bar.appendChild(b);
+}
+
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>
